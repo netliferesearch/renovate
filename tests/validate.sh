@@ -8,4 +8,7 @@ actionlint .github/workflows/renovate.yml
 # The CI author that craft-ci uses for project config commits must be ignored by Renovate,
 # otherwise the branch counts as modified by a human and is never automerged.
 grep -q '"craft-ci@netlife.no"' default.json
+# Releases that need a newer PHP than the fleet runs must be filtered out, otherwise Renovate pushes
+# a branch with a stale composer.lock. Both settings are needed: the sites have no require.php.
+jq -e '.constraintsFiltering == "strict" and (.constraints.php | type) == "string"' default.json >/dev/null
 echo "validate: ok"

@@ -10,6 +10,8 @@
   "platformAutomerge": false,
   "automergeSchedule": ["* 8-11 * * 1-4"],
   "gitIgnoredAuthors": ["craft-ci@netlife.no"],
+  "constraints": { "php": "8.2" },
+  "constraintsFiltering": "strict",
   "lockFileMaintenance": {
     "description": "Monthly fresh resolve of composer.lock, the first Monday. Moves the packages only the lock names, which no direct update ever touches. Labelled preview, merged by a developer.",
     "enabled": true,
