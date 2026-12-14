@@ -10,6 +10,7 @@
   "platformAutomerge": false,
   "automergeSchedule": ["* 8-11 * * 1-4"],
   "gitIgnoredAuthors": ["craft-ci@netlife.no"],
+  "constraintsFiltering": "strict",
   "lockFileMaintenance": {
     "description": "Monthly fresh resolve of composer.lock, the first Monday. Moves the packages only the lock names, which no direct update ever touches. Labelled preview, merged by a developer.",
     "enabled": true,
@@ -23,6 +24,12 @@
     "vulnerabilityFixStrategy": "lowest"
   },
   "packageRules": [
+    {
+      "description": "PHP itself is never updated by Renovate. Each site names its PHP in require.php so that constraintsFiltering can skip releases the site cannot install; the hosting decides the version.",
+      "matchManagers": ["composer"],
+      "matchDepNames": ["php"],
+      "enabled": false
+    },
     {
       "description": "Look up versions on Packagist only. Sites list composer.craftcms.com as a non-canonical mirror, but Renovate takes the first registry that answers, and that mirror serves stale version lists for third-party packages.",
       "matchDatasources": ["packagist"],

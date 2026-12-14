@@ -49,6 +49,19 @@ site that is behind blocks every update except the one that fixes that package. 
 sets `COMPOSER_POLICY_ADVISORIES_BLOCK=0` for its Composer runs: Renovate makes the incremental
 update, the vulnerable package gets its own security PR, and verify gates both.
 
+Releases a site's PHP cannot install are skipped (`constraintsFiltering: strict`). Renovate compares
+each release's own PHP requirement with the site's, and proposes the release only when the site's
+range fits inside it. Without this, a release that needs a newer PHP still gets a PR: Composer refuses
+to resolve, the branch is pushed with `composer.json` changed and `composer.lock` untouched, and verify
+fails on the stale lock. That happened on 14 Dec 2026, when `league/csv` 9.31.1 (PHP 8.3) blocked the
+whole minor group on nfi, a PHP 8.2 site.
+
+Renovate reads the site's PHP from `require.php` in `composer.json` and from nowhere else, so every
+site needs that line, matching its `config.platform.php`: platform `8.2` goes with `"php": "^8.2"`. A
+site without the line gets no filtering and behaves as before. The preset sets no PHP version of its
+own, because a value here would override what the sites declare, and the fleet runs several versions.
+PHP itself is excluded from updates by a package rule; the hosting decides it.
+
 Other settings: `rangeStrategy: pin`, so every direct dependency in `composer.json` is an exact version
 and only the groups above move them (a site that still has caret ranges gets a one-time "Pin
 dependencies" PR, which changes `composer.json` and nothing in the lock); a Dependency Dashboard issue
